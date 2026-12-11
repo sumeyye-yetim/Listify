@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Haftalık iş yükü sayfası -->
+<ScrollPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.listify.ui.WorkloadController"
+            fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+    <VBox styleClass="page" spacing="16">
+
+        <!-- Başlık + hafta gezinme -->
+        <HBox styleClass="page-header" style="-fx-padding: 0;">
+            <VBox spacing="4">
+                <Label text="Workload" styleClass="page-title"/>
+                <Label fx:id="weekRangeLabel" text="" styleClass="page-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="prevWeekBtn" text="Previous" onAction="#goPreviousWeek">
+                <graphic><Region styleClass="icon, icon-sm, icon-left"/></graphic>
+            </Button>
+            <Button fx:id="nextWeekBtn" text="Next" onAction="#goNextWeek" contentDisplay="RIGHT">
+                <graphic><Region styleClass="icon, icon-sm, icon-right"/></graphic>
+            </Button>
+        </HBox>
+
+        <!-- Özet kartları -->
+        <HBox spacing="12">
+            <VBox styleClass="card, stat-card, stat-indigo" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-tasks"/></StackPane>
+                    <Label text="Tasks this week" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="totalLabel" text="0" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="card, stat-card, stat-green" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-check"/></StackPane>
+                    <Label text="Completed" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="completedLabel" text="0" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="card, stat-card, stat-amber" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-circle"/></StackPane>
+                    <Label text="Pending" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="pendingLabel" text="0" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="card, stat-card, stat-sky" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-chart"/></StackPane>
+                    <Label text="Busiest day" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="busiestLabel" text="-" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="card, stat-card, stat-violet" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-timer"/></StackPane>
+                    <Label text="Focus time" styleClass="stat-label"/>
+                </HBox>
+                <Label fx:id="focusLabel" text="0m" styleClass="stat-value"/>
+            </VBox>
+        </HBox>
+
+        <!-- Grafik -->
+        <VBox styleClass="card, chart-card" spacing="8">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label fx:id="weekTitleLabel" text="" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <HBox styleClass="segmented">
+                    <ToggleButton fx:id="timeModeBtn" text="Time" selected="true"/>
+                    <ToggleButton fx:id="countModeBtn" text="Tasks"/>
+                </HBox>
+            </HBox>
+            <HBox fx:id="chartBox" spacing="8" alignment="BOTTOM_CENTER" prefHeight="210"
+                  style="-fx-padding: 12 0 4 0;"/>
+            <VBox fx:id="chartEmptyBox" styleClass="empty-state" prefHeight="210" visible="false" managed="false">
+                <StackPane styleClass="empty-icon"><Region styleClass="icon, icon-chart"/></StackPane>
+                <Label text="No tasks this week" styleClass="empty-title"/>
+                <Label text="Give a task a due date in this week and it will show up here." styleClass="empty-text"/>
+            </VBox>
+            <Label fx:id="chartNoteLabel" visible="false" managed="false" styleClass="caption"/>
+        </VBox>
+
+        <!-- Bugün / gecikenler -->
+        <HBox spacing="12">
+            <VBox styleClass="card, card-warning" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="100">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot, dot-warning"/>
+                    <Label text="Due today" styleClass="section-title"/>
+                </HBox>
+                <ListView fx:id="dueTodayList" styleClass="plain-list" prefHeight="170">
+                    <placeholder><Label text="Nothing due today." styleClass="muted"/></placeholder>
+                </ListView>
+            </VBox>
+            <VBox styleClass="card, card-danger" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="100">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot, dot-danger"/>
+                    <Label text="Overdue" styleClass="section-title"/>
+                </HBox>
+                <ListView fx:id="overdueList" styleClass="plain-list" prefHeight="170">
+                    <placeholder><Label text="No overdue tasks." styleClass="muted"/></placeholder>
+                </ListView>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>

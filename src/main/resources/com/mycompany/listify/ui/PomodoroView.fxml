@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<!-- Pomodoro sayfası: solda sayaç, sağda ayarlar -->
+<ScrollPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.listify.ui.PomodoroController"
+            fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+    <VBox styleClass="page" spacing="16">
+
+        <HBox styleClass="page-header" style="-fx-padding: 0;">
+            <VBox spacing="4">
+                <Label text="Pomodoro" styleClass="page-title"/>
+                <Label text="Work in focused sessions with short breaks in between." styleClass="page-subtitle"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="16">
+            <!-- Sayaç kartı -->
+            <VBox fx:id="timerCard" styleClass="card, timer-card, focus-card"
+                  alignment="CENTER" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="300">
+                <HBox styleClass="mode-pills" maxWidth="-Infinity">
+                    <RadioButton fx:id="focusRadio" text="Focus" selected="true" onAction="#onModeChanged"/>
+                    <RadioButton fx:id="breakRadio" text="Short break" onAction="#onModeChanged"/>
+                    <RadioButton fx:id="longBreakRadio" text="Long break" disable="true"/>
+                </HBox>
+
+                <!-- Sayaç: kalan süreyle azalan ilerleme halkası -->
+                <StackPane>
+                    <Pane prefWidth="260" prefHeight="260" minWidth="260" minHeight="260" maxWidth="260" maxHeight="260">
+                        <Circle centerX="130" centerY="130" radius="120" styleClass="ring-track"/>
+                        <Arc fx:id="progressArc" centerX="130" centerY="130" radiusX="120" radiusY="120"
+                             startAngle="90" length="-360" type="OPEN" styleClass="ring-progress"/>
+                    </Pane>
+                    <VBox alignment="CENTER" spacing="2" maxWidth="220">
+                        <Label fx:id="timeLabel" text="25:00" styleClass="timer"/>
+                        <Label fx:id="hintLabel" text="" styleClass="timer-hint" wrapText="true" textAlignment="CENTER"/>
+                    </VBox>
+                </StackPane>
+
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="startBtn" text="Start" onAction="#onStart"
+                            styleClass="btn-primary, btn-large" prefWidth="120" minWidth="-Infinity"/>
+                    <Button fx:id="pauseBtn" text="Pause" onAction="#onPause"
+                            styleClass="btn-large" minWidth="-Infinity"/>
+                    <Button fx:id="resetBtn" text="Reset" onAction="#onReset"
+                            styleClass="btn-ghost, btn-large" minWidth="-Infinity"/>
+                </HBox>
+
+                <Label fx:id="statusLabel" text="Ready." styleClass="caption"/>
+            </VBox>
+
+            <!-- Sağ sütun -->
+            <VBox spacing="16" prefWidth="320" minWidth="280" maxWidth="360">
+                <VBox styleClass="card" spacing="12">
+                    <HBox spacing="8" alignment="CENTER_LEFT"><StackPane styleClass="stat-chip, chip-indigo"><Region styleClass="icon, icon-sm, icon-timer"/></StackPane><Label text="Durations" styleClass="section-title"/></HBox>
+                    <GridPane hgap="12" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                            <ColumnConstraints prefWidth="100" minWidth="100"/>
+                        </columnConstraints>
+                        <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="0"><Region styleClass="dot, dot-primary"/><Label text="Focus (min)"/></HBox>
+                        <Spinner fx:id="focusMinutes" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="1"><Region styleClass="dot, dot-success"/><Label text="Short break (min)"/></HBox>
+                        <Spinner fx:id="breakMinutes" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="2"><Region styleClass="dot, dot-warning"/><Label text="Long break (min)"/></HBox>
+                        <Spinner fx:id="longBreakMinutes" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="3"><Region styleClass="dot, dot-violet"/><Label text="Pomodoros per set"/></HBox>
+                        <Spinner fx:id="pomodorosPerSet" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </VBox>
+
+                <VBox styleClass="card" spacing="12">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane styleClass="stat-chip, chip-amber"><Region styleClass="icon, icon-sm, icon-bell"/></StackPane>
+                        <Label text="Alarm" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Silent" styleClass="caption"/>
+                        <ToggleButton fx:id="silentToggle" text="OFF" onAction="#onSilentToggle" styleClass="switch"/>
+                    </HBox>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Volume" styleClass="caption" minWidth="-Infinity"/>
+                        <Slider fx:id="volumeSlider" min="0" max="100" value="80" prefWidth="150" minWidth="60" HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="volumeValueLabel" text="80%" styleClass="caption" minWidth="34"/>
+                    </HBox>
+                </VBox>
+
+                <HBox spacing="12">
+                    <VBox styleClass="card, stat-card, stat-indigo" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <StackPane styleClass="stat-chip" alignment="CENTER"><Region styleClass="icon, icon-sm, icon-timer"/></StackPane>
+                        <Label fx:id="counterLabel" text="0" styleClass="counter-value"/>
+                        <Label text="Pomodoros in this set" styleClass="counter-label" wrapText="true"/>
+                    </VBox>
+                    <VBox styleClass="card, stat-card, stat-green" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <StackPane styleClass="stat-chip" alignment="CENTER"><Region styleClass="icon, icon-sm, icon-check"/></StackPane>
+                        <Label fx:id="setLabel" text="0" styleClass="counter-value"/>
+                        <Label text="Sets completed" styleClass="counter-label" wrapText="true"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>

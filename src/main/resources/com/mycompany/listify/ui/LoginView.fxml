@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Giriş ekranı: ortada iki parçalı kart (solda tanıtım, sağda form) -->
+<StackPane xmlns="http://javafx.com/javafx/17"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.mycompany.listify.ui.LoginController"
+           styleClass="login-root"
+           prefWidth="1100" prefHeight="720">
+
+    <HBox styleClass="login-card" maxWidth="820" maxHeight="520" minHeight="480">
+
+        <VBox styleClass="login-hero" prefWidth="360" minWidth="300">
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Plan your week, one task at a time." styleClass="hero-title" wrapText="true"/>
+            <Label text="Tasks, focus sessions and your weekly workload in one place."
+                   styleClass="hero-text" wrapText="true"/>
+            <Region prefHeight="8"/>
+            <Label text="Track tasks with priorities and due dates" styleClass="hero-point">
+                <graphic><Region styleClass="icon, icon-sm, icon-tasks"/></graphic>
+            </Label>
+            <Label text="Stay focused with Pomodoro sessions" styleClass="hero-point">
+                <graphic><Region styleClass="icon, icon-sm, icon-timer"/></graphic>
+            </Label>
+            <Label text="See how busy your week really is" styleClass="hero-point">
+                <graphic><Region styleClass="icon, icon-sm, icon-chart"/></graphic>
+            </Label>
+        </VBox>
+
+        <VBox styleClass="login-form" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+            <ImageView fx:id="logoView" fitHeight="44" preserveRatio="true" smooth="true">
+                <image><Image url="@images/listify-logo.png"/></image>
+            </ImageView>
+            <Region prefHeight="18"/>
+            <Label fx:id="formTitle" text="Welcome back" styleClass="page-title"/>
+            <Label fx:id="formSubtitle" text="Log in to continue." styleClass="page-subtitle"/>
+            <Region prefHeight="18"/>
+
+            <Label text="Name" styleClass="form-label"/>
+            <TextField fx:id="nameField" promptText="Your name"/>
+            <Region prefHeight="8"/>
+            <Label text="Password" styleClass="form-label"/>
+            <PasswordField fx:id="passwordField" promptText="Your password"/>
+
+            <!-- Sadece "Create account" modunda görünür -->
+            <VBox fx:id="confirmBox" spacing="6" visible="false" managed="false">
+                <Region prefHeight="2"/>
+                <Label text="Confirm password" styleClass="form-label"/>
+                <PasswordField fx:id="confirmField" promptText="Repeat your password"/>
+            </VBox>
+
+            <Label fx:id="messageLabel" text="" wrapText="true" styleClass="caption"
+                   minHeight="34" style="-fx-padding: 8 0 0 0;"/>
+
+            <Button fx:id="primaryButton" text="Log in" onAction="#onSubmit" defaultButton="true"
+                    styleClass="btn-primary, btn-large, btn-block"/>
+
+            <HBox alignment="CENTER" spacing="2" style="-fx-padding: 10 0 0 0;">
+                <Label fx:id="switchPrompt" text="Don't have an account?" styleClass="caption"/>
+                <Button fx:id="switchButton" text="Create account" onAction="#onSwitchMode"
+                        styleClass="btn-link"/>
+            </HBox>
+        </VBox>
+    </HBox>
+</StackPane>

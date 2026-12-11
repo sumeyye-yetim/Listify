@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
+
+<!-- Ana kabuk: solda menü, sağda seçilen sayfa -->
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.listify.ui.ShellController"
+            prefWidth="1100" prefHeight="720">
+
+    <left>
+        <VBox styleClass="sidebar">
+            <HBox styleClass="brand">
+                <ImageView fitWidth="36" fitHeight="36" preserveRatio="true" smooth="true">
+                    <image><Image url="@images/listify-icon-64.png"/></image>
+                </ImageView>
+                <Label text="Listify" styleClass="brand-name"/>
+            </HBox>
+
+            <Label text="MENU" styleClass="nav-caption"/>
+
+            <ToggleButton fx:id="navTasks" text="Tasks" onAction="#showTasks" styleClass="nav-item">
+                <graphic><Region styleClass="icon, icon-tasks"/></graphic>
+            </ToggleButton>
+
+            <ToggleButton fx:id="navPomodoro" text="Pomodoro" onAction="#showPomodoro"
+                          styleClass="nav-item" contentDisplay="LEFT">
+                <graphic><Region styleClass="icon, icon-timer"/></graphic>
+            </ToggleButton>
+
+            <ToggleButton fx:id="navWorkload" text="Workload" onAction="#showWorkload" styleClass="nav-item">
+                <graphic><Region styleClass="icon, icon-chart"/></graphic>
+            </ToggleButton>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <VBox styleClass="user-box">
+                <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 0 0 6 4;">
+                    <StackPane styleClass="avatar">
+                        <Label fx:id="avatarLabel" text="?" styleClass="avatar-text"/>
+                    </StackPane>
+                    <VBox spacing="1">
+                        <Label fx:id="userNameLabel" text="User" styleClass="user-name"/>
+                        <Label text="Signed in" styleClass="caption"/>
+                    </VBox>
+                </HBox>
+                <Button text="Change password" onAction="#onChangePassword"
+                        styleClass="btn-ghost, btn-block" alignment="CENTER_LEFT">
+                    <graphic><Region styleClass="icon, icon-sm, icon-lock"/></graphic>
+                </Button>
+                <Button text="Log out" onAction="#onLogout"
+                        styleClass="btn-ghost, btn-block" alignment="CENTER_LEFT">
+                    <graphic><Region styleClass="icon, icon-sm, icon-logout"/></graphic>
+                </Button>
+            </VBox>
+        </VBox>
+    </left>
+
+    <center>
+        <StackPane fx:id="contentPane"/>
+    </center>
+</BorderPane>

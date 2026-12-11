@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Görevler sayfası (sol menünün sağındaki içerik) -->
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.listify.ui.DashboardController"
+      styleClass="page" spacing="16">
+
+    <!-- Başlık + ana işlemler -->
+    <HBox styleClass="page-header" style="-fx-padding: 0;">
+        <VBox spacing="4">
+            <Label text="Tasks" styleClass="page-title"/>
+            <Label fx:id="dateLabel" text="" styleClass="page-subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Export CSV" onAction="#onExportCsv">
+            <graphic><Region styleClass="icon, icon-sm, icon-download"/></graphic>
+        </Button>
+        <Button text="New task" onAction="#onOpenAddDialog" defaultButton="true" styleClass="btn-primary">
+            <graphic><Region styleClass="icon, icon-sm, icon-plus"/></graphic>
+        </Button>
+    </HBox>
+
+    <!-- Özet kartları -->
+    <HBox spacing="12">
+        <VBox styleClass="card, stat-card, stat-indigo" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-tasks"/></StackPane>
+                <Label text="All tasks" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="statTotalLabel" text="0" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="card, stat-card, stat-amber" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-circle"/></StackPane>
+                <Label text="To do" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="statTodoLabel" text="0" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="card, stat-card, stat-green" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-check"/></StackPane>
+                <Label text="Completed" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="statDoneLabel" text="0" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="card, stat-card, stat-red" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <StackPane styleClass="stat-chip"><Region styleClass="icon, icon-sm, icon-timer"/></StackPane>
+                <Label text="Overdue" styleClass="stat-label"/>
+            </HBox>
+            <Label fx:id="statOverdueLabel" text="0" styleClass="stat-value"/>
+        </VBox>
+    </HBox>
+
+    <!-- Tablo kartı: üstte filtreler, altta tablo -->
+    <VBox styleClass="card, table-card" spacing="14" VBox.vgrow="ALWAYS" style="-fx-padding: 16 16 8 16;">
+        <FlowPane hgap="8" vgap="10" alignment="CENTER_LEFT" styleClass="filter-bar">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Priority" styleClass="form-label"/>
+                <ChoiceBox fx:id="priorityFilterChoice" prefWidth="96"/>
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Due" styleClass="form-label"/>
+                <DatePicker fx:id="dueDateFilter" prefWidth="132" promptText="Any date"/>
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Sort" styleClass="form-label"/>
+                <ChoiceBox fx:id="sortChoice" prefWidth="190"/>
+            </HBox>
+            <CheckBox fx:id="hideDoneCheck" text="Hide completed"/>
+            <Button text="Clear" onAction="#onClearFilters" styleClass="btn-ghost"/>
+        </FlowPane>
+
+        <TableView fx:id="taskTable" VBox.vgrow="ALWAYS">
+            <placeholder>
+                <Label text="No tasks to show." styleClass="muted"/>
+            </placeholder>
+            <columns>
+                <TableColumn fx:id="colDone" text="" prefWidth="40" minWidth="40" maxWidth="40" sortable="false" resizable="false"/>
+                <TableColumn fx:id="colTitle" text="TASK" prefWidth="320" minWidth="140"/>
+                <TableColumn fx:id="colPriority" text="PRIORITY" prefWidth="100" minWidth="84"/>
+                <TableColumn fx:id="colStatus" text="STATUS" prefWidth="90" minWidth="70"/>
+                <TableColumn fx:id="colDueDate" text="DUE" prefWidth="130" minWidth="104"/>
+                <TableColumn fx:id="colEstimate" text="EST." prefWidth="76" minWidth="68"/>
+                <TableColumn fx:id="colActions" text="" prefWidth="74" minWidth="74" maxWidth="74" sortable="false" resizable="false"/>
+            </columns>
+        </TableView>
+        <Label fx:id="statusLabel" text="Ready." styleClass="caption" style="-fx-padding: 0 4 4 4;"/>
+    </VBox>
+</VBox>

@@ -1,0 +1,16 @@
+# Maven build output
+target/
+
+# Local data (personal tasks, user accounts)
+*.db
+users.txt
+
+# macOS
+.DS_Store
+
+# IDEs
+nbactions.xml
+nbproject/
+.vscode/
+.idea/
+*.iml

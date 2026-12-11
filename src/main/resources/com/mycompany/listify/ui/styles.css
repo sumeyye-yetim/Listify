@@ -1,0 +1,695 @@
+/* =====================================================================
+   Listify tasarım sistemi
+   Font: Inter (ui/fonts, SIL OFL). JavaFX, Inter Medium/SemiBold dosyalarını ayrı
+   aile adıyla tanır; bu yüzden 500/600 kalınlık için font ailesi değiştirilir.
+   Aralıklar 4/8'in katları; köşeler: 8 (kontrol), 12 (kart), 999 (rozet)
+   ===================================================================== */
+
+.root {
+    -primary: #4F46E5;
+    -primary-hover: #4338CA;
+    -primary-soft: #EEF2FF;
+    -primary-soft-2: #E0E7FF;
+
+    -bg: #F6F7FB;
+    -surface: #FFFFFF;
+    -border: #E5E7EB;
+    -border-strong: #D1D5DB;
+
+    -text: #111827;
+    -text-2: #4B5563;
+    -text-3: #9CA3AF;
+
+    -success: #047857;
+    -success-soft: #ECFDF5;
+    -warning: #B45309;
+    -warning-soft: #FFFBEB;
+    -danger: #DC2626;
+    -danger-soft: #FEF2F2;
+    -info: #0369A1;
+    -info-soft: #F0F9FF;
+
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+    -fx-background-color: -bg;
+    -fx-focus-color: -primary;
+    -fx-faint-focus-color: transparent;
+    -fx-accent: -primary;
+}
+
+.label { -fx-text-fill: -text; }
+
+/* ---------- Tipografi ---------- */
+.page-title    { -fx-font-size: 22px; -fx-font-weight: 700; }
+.page-subtitle { -fx-font-size: 13px; -fx-text-fill: -text-2; }
+.section-title { -fx-font-size: 15px; -fx-font-family: "Inter SemiBold"; }
+.caption       { -fx-font-size: 12px; -fx-text-fill: -text-2; }
+.muted         { -fx-text-fill: -text-3; }
+
+/* ---------- Kartlar ---------- */
+.card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-padding: 20;
+}
+
+/* ---------- Sayfa düzeni ---------- */
+.page { -fx-padding: 28 32 28 32; }
+.page-header { -fx-padding: 0 0 20 0; -fx-spacing: 12; -fx-alignment: center-left; }
+
+/* =====================================================================
+   SOL MENÜ
+   ===================================================================== */
+.sidebar {
+    -fx-background-color: -surface;
+    -fx-border-color: transparent -border transparent transparent;
+    -fx-padding: 20 12 16 12;
+    -fx-spacing: 4;
+    -fx-pref-width: 220;
+    -fx-min-width: 220;
+}
+.brand { -fx-padding: 0 8 20 8; -fx-spacing: 10; -fx-alignment: center-left; }
+.brand-name { -fx-font-size: 18px; -fx-font-weight: 700; }
+
+.nav-caption {
+    -fx-font-size: 11px; -fx-font-family: "Inter SemiBold"; -fx-text-fill: -text-3;
+    -fx-padding: 8 10 6 10;
+}
+.sidebar .nav-item {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 9 10 9 10;
+    -fx-graphic-text-gap: 12;
+    -fx-alignment: center-left;
+    -fx-max-width: infinity;
+    -fx-text-fill: -text-2;
+    -fx-font-family: "Inter Medium";
+    -fx-cursor: hand;
+}
+.sidebar .nav-item .icon { -fx-background-color: -text-3; }
+.sidebar .nav-item:hover { -fx-background-color: #F3F4F6; -fx-text-fill: -text; }
+.sidebar .nav-item:selected { -fx-background-color: -primary-soft; -fx-text-fill: -primary; -fx-font-family: "Inter SemiBold"; }
+.sidebar .nav-item:selected .icon { -fx-background-color: -primary; }
+.sidebar .nav-item:focused { -fx-border-color: transparent; }
+.sidebar .nav-item .nav-text { -fx-text-fill: -text-2; -fx-font-family: "Inter Medium"; }
+.sidebar .nav-item:hover .nav-text { -fx-text-fill: -text; }
+.sidebar .nav-item:selected .nav-text { -fx-text-fill: -primary; -fx-font-family: "Inter SemiBold"; }
+
+.nav-badge {
+    -fx-background-color: -primary;
+    -fx-background-radius: 999;
+    -fx-text-fill: white;
+    -fx-font-size: 11px; -fx-font-family: "Inter SemiBold";
+    -fx-padding: 2 8 2 8;
+}
+
+.user-box {
+    -fx-border-color: -border transparent transparent transparent;
+    -fx-padding: 14 4 0 4;
+    -fx-spacing: 6;
+}
+.avatar {
+    -fx-background-color: -primary-soft-2;
+    -fx-background-radius: 999;
+    -fx-min-width: 34; -fx-min-height: 34; -fx-max-width: 34; -fx-max-height: 34;
+    -fx-alignment: center;
+}
+.avatar-text { -fx-text-fill: -primary; -fx-font-weight: 700; -fx-font-size: 13px; }
+.user-name { -fx-font-family: "Inter SemiBold"; }
+
+/* =====================================================================
+   İKONLAR (SVG şekilleri; renk = arka plan rengi)
+   ===================================================================== */
+.icon {
+    -fx-min-width: 16; -fx-min-height: 16; -fx-max-width: 16; -fx-max-height: 16;
+    -fx-background-color: -text-2;
+}
+.icon-sm { -fx-min-width: 13; -fx-min-height: 13; -fx-max-width: 13; -fx-max-height: 13; }
+.icon-tasks    { -fx-shape: "M3 4h3v3H3z M9 4.5h12v2H9z M3 10.5h3v3H3z M9 11h12v2H9z M3 17h3v3H3z M9 17.5h12v2H9z"; }
+.icon-circle   { -fx-shape: "M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12z"; }
+.icon-bell     { -fx-shape: "M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z M10 18h4a2 2 0 0 1-4 0z"; }
+.icon-timer    { -fx-shape: "M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M11 7h2v5h4v2h-6z"; }
+.icon-chart    { -fx-shape: "M3 19h18v2H3z M5 11h3v6H5z M10.5 5h3v12h-3z M16 8h3v9h-3z"; }
+.icon-plus     { -fx-shape: "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"; }
+.icon-edit     { -fx-shape: "M4 16.5L14.5 6l3.5 3.5L7.5 20H4z M16 4.5l1.8-1.8l3.5 3.5L19.5 8z"; }
+.icon-trash    { -fx-shape: "M5 7h14l-1.2 14H6.2z M3 4h18v2H3z M9 2h6v2H9z"; }
+.icon-logout   { -fx-shape: "M4 3h8v2H6v14h6v2H4z M16 7l5 5l-5 5l-1.4-1.4L17.2 13H9v-2h8.2l-2.6-2.6z"; }
+.icon-lock     { -fx-shape: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3h-2V7a2 2 0 0 0-4 0v3z"; }
+.icon-check    { -fx-shape: "M4 12.5l1.5-1.5L10 15.5L18.5 7L20 8.5L10 18.5z"; }
+.icon-download { -fx-shape: "M11 3h2v9.2l3.3-3.3l1.4 1.4L12 16l-5.7-5.7l1.4-1.4l3.3 3.3z M4 19h16v2H4z"; }
+.icon-left     { -fx-shape: "M15.5 4.5L17 6l-6 6l6 6l-1.5 1.5L8 12z"; }
+.icon-right    { -fx-shape: "M8.5 4.5L7 6l6 6l-6 6l1.5 1.5L16 12z"; }
+
+/* =====================================================================
+   BUTONLAR
+   ===================================================================== */
+.button, .toggle-button {
+    -fx-font-size: 13px;
+    -fx-font-family: "Inter SemiBold";
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+    -fx-graphic-text-gap: 8;
+    /* varsayılan = ikincil (beyaz, kenarlıklı) */
+    -fx-background-color: -surface;
+    -fx-border-color: -border-strong;
+    -fx-text-fill: -text;
+}
+.button:hover, .toggle-button:hover { -fx-background-color: #F9FAFB; }
+.button:pressed { -fx-background-color: #F3F4F6; }
+.button:focused, .toggle-button:focused { -fx-border-color: -primary; }
+.button:disabled, .toggle-button:disabled { -fx-opacity: 0.45; }
+.button .icon { -fx-background-color: -text-2; }
+
+.btn-primary {
+    -fx-background-color: -primary;
+    -fx-border-color: -primary;
+    -fx-text-fill: white;
+}
+.btn-primary:hover { -fx-background-color: -primary-hover; -fx-border-color: -primary-hover; }
+.btn-primary:pressed { -fx-background-color: #3730A3; }
+.btn-primary:focused { -fx-border-color: #312E81; }
+.btn-primary .icon { -fx-background-color: white; }
+
+.btn-ghost {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -text-2;
+    -fx-font-family: "Inter Medium";
+}
+.btn-ghost:hover { -fx-background-color: #F3F4F6; -fx-text-fill: -text; }
+.btn-ghost:focused { -fx-border-color: transparent; }
+
+/* Metin bağlantısı gibi görünen buton (ör. "Create account") */
+.btn-link {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -primary;
+    -fx-padding: 2 4 2 4;
+    -fx-font-size: 12px;
+}
+.btn-link:hover { -fx-background-color: transparent; -fx-underline: true; }
+.btn-link:focused { -fx-border-color: transparent; -fx-underline: true; }
+
+.btn-large { -fx-font-size: 14px; -fx-padding: 11 22 11 22; }
+.btn-block { -fx-max-width: infinity; }
+
+/* Tablo satırındaki küçük ikon butonları */
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 7;
+}
+.icon-button:hover { -fx-background-color: #F3F4F6; }
+.icon-button:focused { -fx-border-color: transparent; }
+.icon-button .icon { -fx-background-color: -text-3; }
+.icon-button:hover .icon { -fx-background-color: -text-2; }
+.icon-button.danger:hover { -fx-background-color: -danger-soft; }
+.icon-button.danger:hover .icon { -fx-background-color: -danger; }
+
+/* Segment (ör. Time / Tasks) */
+.segmented { -fx-background-color: #F3F4F6; -fx-background-radius: 8; -fx-padding: 3; -fx-spacing: 2; }
+.segmented .toggle-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-2;
+    -fx-background-radius: 6;
+}
+.segmented .toggle-button:selected {
+    -fx-background-color: -surface;
+    -fx-text-fill: -text;
+    -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.12), 4, 0, 0, 1);
+}
+
+/* =====================================================================
+   FORM KONTROLLERİ
+   ===================================================================== */
+.text-field, .password-field, .text-area {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -border-strong;
+    -fx-border-radius: 8;
+    -fx-padding: 8 10 8 10;
+    -fx-prompt-text-fill: -text-3;
+    -fx-text-fill: -text;
+    -fx-highlight-fill: -primary-soft-2;
+    -fx-highlight-text-fill: -text;
+}
+.text-field:focused, .password-field:focused, .text-area:focused {
+    -fx-border-color: -primary;
+}
+.text-area { -fx-padding: 2; }
+.text-area .content { -fx-background-color: transparent; -fx-padding: 6 8 6 8; }
+.text-area .scroll-pane { -fx-background-color: transparent; }
+
+.form-label { -fx-font-size: 12px; -fx-font-family: "Inter SemiBold"; -fx-text-fill: -text-2; }
+
+.choice-box {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -border-strong;
+    -fx-border-radius: 8;
+    -fx-padding: 4 6 4 8;
+    -fx-cursor: hand;
+}
+.choice-box:hover { -fx-background-color: #F9FAFB; }
+.choice-box:focused { -fx-border-color: -primary; }
+.choice-box > .label { -fx-text-fill: -text; }
+.choice-box > .open-button > .arrow { -fx-background-color: -text-2; }
+
+.date-picker { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.date-picker > .text-field { -fx-background-radius: 8 0 0 8; -fx-border-radius: 8 0 0 8; }
+.date-picker > .arrow-button {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-border-color: -border-strong;
+    -fx-border-width: 1 1 1 0;
+    -fx-background-radius: 0 8 8 0;
+    -fx-border-radius: 0 8 8 0;
+    -fx-cursor: hand;
+}
+.date-picker > .arrow-button > .arrow { -fx-background-color: -text-2; }
+
+.spinner { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.spinner > .text-field { -fx-background-radius: 8 0 0 8; -fx-border-radius: 8 0 0 8; }
+.spinner > .increment-arrow-button, .spinner > .decrement-arrow-button {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-border-color: -border-strong;
+    -fx-cursor: hand;
+    -fx-padding: 3 8 3 8;
+}
+.spinner > .increment-arrow-button { -fx-background-radius: 0 8 0 0; -fx-border-radius: 0 8 0 0; -fx-border-width: 1 1 0 0; }
+.spinner > .decrement-arrow-button { -fx-background-radius: 0 0 8 0; -fx-border-radius: 0 0 8 0; -fx-border-width: 1 1 1 0; }
+.spinner > .increment-arrow-button > .increment-arrow,
+.spinner > .decrement-arrow-button > .decrement-arrow { -fx-background-color: -text-2; }
+.spinner:disabled { -fx-opacity: 0.55; }
+
+.check-box { -fx-text-fill: -text-2; -fx-cursor: hand; }
+.check-box > .box {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-border-color: -border-strong;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 3;
+}
+.check-box:selected > .box { -fx-background-color: -primary; -fx-border-color: -primary; }
+.check-box:selected > .box > .mark { -fx-background-color: white; }
+.check-box:hover > .box { -fx-border-color: -primary; }
+.check-box:focused > .box { -fx-border-color: -primary; }
+
+/* Not: SliderSkin, köşe yarıçapını izin genişliğine ekler; büyük değer verilmemeli */
+.slider .track { -fx-background-color: -border; -fx-background-radius: 3; -fx-background-insets: 0; -fx-padding: 3; }
+.slider .thumb {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-border-color: -primary;
+    -fx-border-width: 2;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 7;
+}
+
+/* Saat seçici: yukarı/aşağı sürüklenen çarklar */
+.time-wheel {
+    -fx-background-color: -surface;
+    -fx-border-color: -border-strong;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 2 4 2 4;
+    -fx-pref-width: 64;
+    -fx-min-width: 56;
+}
+.time-wheel:focused { -fx-border-color: -primary; }
+.time-wheel:disabled { -fx-opacity: 0.45; }
+.time-wheel-item { -fx-text-fill: -text-3; -fx-font-size: 12px; -fx-padding: 2 0 2 0; }
+.time-wheel-selected {
+    -fx-text-fill: -text;
+    -fx-font-size: 16px;
+    -fx-font-family: "Inter SemiBold";
+    -fx-background-color: -primary-soft;
+    -fx-background-radius: 6;
+    -fx-padding: 4 0 4 0;
+}
+.time-wheel:focused .time-wheel-selected { -fx-text-fill: -primary; }
+.time-colon { -fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: -text-2; }
+
+/* Açma/kapama anahtarı (Silent mode) */
+.switch {
+    -fx-background-color: #F3F4F6;
+    -fx-border-color: -border-strong;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 5 14 5 14;
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-2;
+}
+.switch:selected { -fx-background-color: -primary; -fx-border-color: -primary; -fx-text-fill: white; }
+
+.error-text   { -fx-text-fill: -danger; -fx-font-size: 12px; }
+.success-text { -fx-text-fill: -success; -fx-font-size: 12px; }
+
+/* =====================================================================
+   LOGIN
+   ===================================================================== */
+.login-root { -fx-background-color: -bg; -fx-padding: 24; }
+.login-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -border;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.08), 30, 0, 0, 10);
+}
+.login-hero {
+    -fx-background-color: linear-gradient(to bottom right, #6366F1, #4F46E5 55%, #4338CA);
+    -fx-background-radius: 16 0 0 16;
+    -fx-padding: 36;
+    -fx-spacing: 14;
+}
+.login-hero .label { -fx-text-fill: white; }
+.hero-title { -fx-font-size: 26px; -fx-font-weight: 700; }
+.hero-text  { -fx-font-size: 14px; -fx-opacity: 0.9; }
+.hero-point { -fx-font-size: 13px; -fx-font-family: "Inter Medium"; -fx-graphic-text-gap: 10; }
+.hero-point .icon { -fx-background-color: white; }
+.login-form { -fx-padding: 40 40 36 40; -fx-spacing: 6; }
+
+/* =====================================================================
+   TABLO
+   ===================================================================== */
+.table-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+}
+.table-view .column-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -border transparent;
+}
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0 0 10 0;
+    -fx-size: 30px;
+}
+.table-view .column-header .label {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 11px;
+    -fx-font-family: "Inter SemiBold";
+    -fx-alignment: center-left;
+    -fx-padding: 0 8 0 8;
+}
+.table-view .column-header .arrow { -fx-background-color: -text-3; }
+.table-view .column-resize-line { -fx-background-color: -primary; }
+.table-row-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent #F1F2F4 transparent;
+    -fx-cell-size: 54px;
+}
+.table-row-cell:hover { -fx-background-color: #F9FAFB; }
+.table-row-cell:selected { -fx-background-color: -primary-soft; }
+.table-row-cell:empty, .table-row-cell:empty:hover { -fx-border-color: transparent; -fx-background-color: transparent; }
+.table-cell {
+    -fx-padding: 0 8 0 8;
+    -fx-alignment: center-left;
+    -fx-text-fill: -text-2;
+    -fx-background-color: transparent;
+}
+.table-row-cell:selected .table-cell { -fx-text-fill: -text-2; }
+.table-view .placeholder .label { -fx-text-fill: -text-3; }
+
+.task-title { -fx-font-family: "Inter SemiBold"; -fx-text-fill: -text; }
+.task-desc  { -fx-font-size: 12px; -fx-text-fill: -text-3; }
+.task-done .task-title { -fx-text-fill: -text-3; }
+.task-done .task-title .text { -fx-strikethrough: true; }
+.overdue-text { -fx-text-fill: -danger; -fx-font-family: "Inter SemiBold"; }
+
+/* Rozetler (öncelik / durum) */
+.badge {
+    -fx-background-radius: 999;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 11px;
+    -fx-font-family: "Inter SemiBold";
+}
+.badge-high   { -fx-background-color: -danger-soft;  -fx-text-fill: -danger; }
+.badge-medium { -fx-background-color: -warning-soft; -fx-text-fill: -warning; }
+.badge-low    { -fx-background-color: -info-soft;    -fx-text-fill: -info; }
+.badge-done   { -fx-background-color: -success-soft; -fx-text-fill: -success; }
+.badge-todo   { -fx-background-color: #F3F4F6;       -fx-text-fill: -text-2; }
+
+/* Dialoglar */
+.app-dialog { -fx-background-color: -surface; }
+.app-dialog > .header-panel {
+    -fx-background-color: -surface;
+    -fx-border-color: transparent;
+    -fx-padding: 20 24 4 24;
+}
+.app-dialog > .header-panel .label { -fx-font-size: 16px; -fx-font-weight: 700; }
+.app-dialog > .content { -fx-padding: 12 24 8 24; }
+.app-dialog > .button-bar > .container { -fx-padding: 12 24 20 24; }
+.app-dialog .button:default {
+    -fx-background-color: -primary; -fx-border-color: -primary; -fx-text-fill: white;
+}
+.app-dialog .button:default:hover { -fx-background-color: -primary-hover; }
+
+/* =====================================================================
+   WORKLOAD
+   ===================================================================== */
+.stat-card { -fx-padding: 16 18 16 18; -fx-spacing: 6; }
+.stat-label { -fx-font-size: 12px; -fx-font-family: "Inter Medium"; -fx-text-fill: -text-2; }
+.stat-value { -fx-font-size: 24px; -fx-font-weight: 700; }
+
+.chart-value { -fx-font-size: 11px; -fx-font-family: "Inter SemiBold"; -fx-text-fill: -text-2; }
+.chart-value-zero { -fx-font-size: 11px; -fx-text-fill: -text-3; }
+.chart-day { -fx-font-size: 12px; -fx-font-family: "Inter Medium"; -fx-text-fill: -text-2; }
+.chart-day-today { -fx-font-size: 12px; -fx-font-weight: 700; -fx-text-fill: -primary; }
+.chart-bar { -fx-background-color: -primary; -fx-background-radius: 6 6 2 2; }
+.chart-bar-empty { -fx-background-color: -border; -fx-background-radius: 2; }
+
+.plain-list { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-padding: 0; }
+.plain-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 9 2 9 2;
+    -fx-border-color: transparent transparent #F1F2F4 transparent;
+    -fx-text-fill: -text;
+}
+.plain-list .list-cell:empty { -fx-border-color: transparent; }
+.plain-list .list-cell:filled:selected { -fx-background-color: -primary-soft; }
+.plain-list .placeholder .label { -fx-text-fill: -text-3; }
+
+.dot { -fx-background-radius: 999; -fx-min-width: 8; -fx-min-height: 8; -fx-max-width: 8; -fx-max-height: 8; }
+.dot-warning { -fx-background-color: #F59E0B; }
+.dot-danger  { -fx-background-color: #EF4444; }
+
+/* =====================================================================
+   POMODORO
+   ===================================================================== */
+.timer-card { -fx-padding: 28 28 24 28; -fx-spacing: 18; }
+.timer { -fx-font-size: 80px; -fx-font-weight: 700; -fx-text-fill: -text; }
+.timer-hint { -fx-font-size: 13px; -fx-text-fill: -text-2; }
+
+/* Mod seçici: radio butonları hap (pill) gibi */
+.mode-pills { -fx-background-color: #F3F4F6; -fx-background-radius: 999; -fx-padding: 4; -fx-spacing: 2; }
+.mode-pills .radio-button {
+    -fx-padding: 6 14 6 14;
+    -fx-background-radius: 999;
+    -fx-text-fill: -text-2;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+.mode-pills .radio-button { -fx-label-padding: 0; -fx-graphic-text-gap: 0; }
+.mode-pills .radio-button > .radio,
+.mode-pills .radio-button > .radio > .dot {
+    -fx-padding: 0; -fx-background-color: transparent; -fx-border-color: transparent;
+    -fx-background-insets: 0; -fx-opacity: 0;
+    -fx-min-width: 0; -fx-pref-width: 0; -fx-max-width: 0;
+}
+.mode-pills .radio-button:selected { -fx-background-color: -surface; -fx-text-fill: -text; -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.12), 4, 0, 0, 1); }
+.mode-pills .radio-button:disabled { -fx-opacity: 0.65; }
+.mode-pills .radio-button:disabled:selected { -fx-opacity: 1; }
+
+/* Mod renk tonları (controller bu sınıfları değiştirir) */
+.focus-card      { -fx-background-color: linear-gradient(to bottom, #EEF2FF, #FFFFFF 75%); }
+.break-card      { -fx-background-color: linear-gradient(to bottom, #ECFDF5, #FFFFFF 75%); }
+.long-break-card { -fx-background-color: linear-gradient(to bottom, #FFFBEB, #FFFFFF 75%); }
+.focus-card .timer      { -fx-text-fill: #3730A3; }
+.break-card .timer      { -fx-text-fill: #065F46; }
+.long-break-card .timer { -fx-text-fill: #92400E; }
+
+.counter-value { -fx-font-size: 22px; -fx-font-weight: 700; }
+.counter-label { -fx-font-size: 12px; -fx-text-fill: -text-2; }
+
+/* Kaydırma alanları: kenarlıksız ve şeffaf */
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-background: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-pane > .corner { -fx-background-color: transparent; }
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar:vertical { -fx-pref-width: 10; }
+.scroll-bar:horizontal { -fx-pref-height: 10; }
+.scroll-bar .thumb { -fx-background-color: #D1D5DB; -fx-background-radius: 999; -fx-background-insets: 2; }
+.scroll-bar .track, .scroll-bar .track-background { -fx-background-color: transparent; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-background-color: transparent; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: null; }
+
+.tooltip { -fx-font-size: 12px; -fx-background-color: #111827; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 6 8 6 8; }
+
+
+/* =====================================================================
+   WORKLOAD – renkli özet kartları, grafik, uyarı kartları
+   ===================================================================== */
+.stat-chip {
+    -fx-background-radius: 8;
+    -fx-min-width: 26; -fx-min-height: 26; -fx-max-width: 26; -fx-max-height: 26;
+}
+.stat-chip .icon { -fx-background-color: white; }
+
+.stat-indigo { -fx-background-color: #EEF2FF; -fx-border-color: #E0E7FF; }
+.stat-indigo .stat-chip { -fx-background-color: #4F46E5; }
+.stat-indigo .stat-value { -fx-text-fill: #4338CA; }
+
+.stat-green { -fx-background-color: #ECFDF5; -fx-border-color: #D1FAE5; }
+.stat-green .stat-chip { -fx-background-color: #059669; }
+.stat-green .stat-value { -fx-text-fill: #047857; }
+
+.stat-amber { -fx-background-color: #FFFBEB; -fx-border-color: #FEF3C7; }
+.stat-amber .stat-chip { -fx-background-color: #F59E0B; }
+.stat-amber .stat-value { -fx-text-fill: #B45309; }
+
+.stat-sky { -fx-background-color: #F0F9FF; -fx-border-color: #E0F2FE; }
+.stat-sky .stat-chip { -fx-background-color: #0284C7; }
+.stat-sky .stat-value { -fx-text-fill: #0369A1; }
+
+.stat-violet { -fx-background-color: #F5F3FF; -fx-border-color: #EDE9FE; }
+.stat-violet .stat-chip { -fx-background-color: #7C3AED; }
+.stat-violet .stat-value { -fx-text-fill: #6D28D9; }
+
+.stat-card .stat-label { -fx-text-fill: #374151; }
+
+.chart-bar {
+    -fx-background-color: linear-gradient(to top, #4F46E5, #818CF8);
+    -fx-background-radius: 8 8 3 3;
+}
+.chart-bar-today {
+    -fx-background-color: linear-gradient(to top, #F59E0B, #FCD34D);
+    -fx-background-radius: 8 8 3 3;
+}
+.chart-bar-empty { -fx-background-color: #E0E7FF; -fx-background-radius: 3; }
+.chart-day-today { -fx-text-fill: #B45309; }
+
+.card-warning {
+    -fx-background-color: linear-gradient(to bottom, #FFFBEB 0%, #FFFFFF 45%);
+    -fx-border-color: #FDE68A;
+}
+.card-danger {
+    -fx-background-color: linear-gradient(to bottom, #FEF2F2 0%, #FFFFFF 45%);
+    -fx-border-color: #FECACA;
+}
+.card-danger .plain-list .caption { -fx-text-fill: #DC2626; }
+
+
+/* =====================================================================
+   TASKS – özet kartları, filtre şeridi
+   ===================================================================== */
+.stat-red { -fx-background-color: #FEF2F2; -fx-border-color: #FEE2E2; }
+.stat-red .stat-chip { -fx-background-color: #DC2626; }
+.stat-red .stat-value { -fx-text-fill: #B91C1C; }
+
+.filter-bar {
+    -fx-background-color: #F5F7FF;
+    -fx-background-radius: 10;
+    -fx-border-color: #E0E7FF;
+    -fx-border-radius: 10;
+    -fx-padding: 10 12 10 12;
+}
+.table-view .column-header-background, .table-view .column-header, .table-view .filler {
+    -fx-background-color: #FAFAFF;
+}
+.table-row-cell:hover { -fx-background-color: #F5F7FF; }
+
+/* =====================================================================
+   POMODORO – Focus mor, kısa mola yeşil, uzun mola amber
+   ===================================================================== */
+.chip-indigo { -fx-background-color: #4F46E5; }
+.chip-amber  { -fx-background-color: #F59E0B; }
+.dot-primary { -fx-background-color: #4F46E5; }
+.dot-success { -fx-background-color: #10B981; }
+.dot-violet  { -fx-background-color: #7C3AED; }
+
+.stat-indigo .counter-value { -fx-text-fill: #4338CA; }
+.stat-green .counter-value  { -fx-text-fill: #047857; }
+
+.focus-card      { -fx-background-color: linear-gradient(to bottom, #E0E7FF, #F8F9FF 70%); -fx-border-color: #C7D2FE; }
+.break-card      { -fx-background-color: linear-gradient(to bottom, #D1FAE5, #F7FDFA 70%); -fx-border-color: #A7F3D0; }
+.long-break-card { -fx-background-color: linear-gradient(to bottom, #FEF3C7, #FFFDF7 70%); -fx-border-color: #FDE68A; }
+.focus-card .timer      { -fx-text-fill: #4338CA; }
+.break-card .timer      { -fx-text-fill: #047857; }
+.long-break-card .timer { -fx-text-fill: #B45309; }
+
+.timer-card .mode-pills { -fx-background-color: rgba(255,255,255,0.75); }
+.focus-card .mode-pills .radio-button:selected      { -fx-background-color: #4F46E5; -fx-text-fill: white; }
+.break-card .mode-pills .radio-button:selected      { -fx-background-color: #059669; -fx-text-fill: white; }
+.long-break-card .mode-pills .radio-button:selected { -fx-background-color: #D97706; -fx-text-fill: white; }
+
+.break-card .btn-primary { -fx-background-color: #059669; -fx-border-color: #059669; }
+.break-card .btn-primary:hover { -fx-background-color: #047857; -fx-border-color: #047857; }
+.break-card .btn-primary:pressed { -fx-background-color: #065F46; }
+.long-break-card .btn-primary { -fx-background-color: #D97706; -fx-border-color: #D97706; }
+.long-break-card .btn-primary:hover { -fx-background-color: #B45309; -fx-border-color: #B45309; }
+.long-break-card .btn-primary:pressed { -fx-background-color: #92400E; }
+
+
+/* =====================================================================
+   SADE GÖRÜNÜM – kartlar beyaz, renk ikon kutusunda ve sayıda.
+   Renkli zemin yalnızca dikkat gerektiren durumda (stat-alert).
+   ===================================================================== */
+.stat-indigo, .stat-green, .stat-amber, .stat-sky, .stat-violet, .stat-red {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+}
+.stat-card .stat-label { -fx-text-fill: -text-2; }
+.stat-card .stat-value { -fx-font-size: 26px; }
+.stat-alert { -fx-background-color: #FEF2F2; -fx-border-color: #FECACA; }
+.stat-alert .stat-label { -fx-text-fill: #991B1B; }
+
+.card-warning, .card-danger { -fx-background-color: -surface; -fx-border-color: -border; }
+
+.filter-bar { -fx-background-color: #F9FAFB; -fx-border-color: #F1F2F4; }
+.table-view .column-header-background, .table-view .column-header, .table-view .filler {
+    -fx-background-color: -surface;
+}
+
+/* Workload boş durum */
+.empty-state { -fx-alignment: center; -fx-spacing: 8; }
+.empty-icon {
+    -fx-background-color: #EEF2FF; -fx-background-radius: 999;
+    -fx-min-width: 48; -fx-min-height: 48; -fx-max-width: 48; -fx-max-height: 48;
+}
+.empty-icon .icon { -fx-background-color: #4F46E5; -fx-min-width: 20; -fx-min-height: 20; -fx-max-width: 20; -fx-max-height: 20; }
+.empty-title { -fx-font-size: 15px; -fx-font-family: "Inter SemiBold"; }
+.empty-text { -fx-font-size: 13px; -fx-text-fill: -text-2; }
+
+/* Pomodoro ilerleme halkası */
+.timer { -fx-font-size: 60px; }
+.timer-card { -fx-spacing: 16; }
+.timer-card .mode-pills { -fx-background-color: rgba(255,255,255,0.85); }
+.ring-track { -fx-fill: transparent; -fx-stroke-width: 10; }
+.ring-progress { -fx-fill: transparent; -fx-stroke-width: 10; -fx-stroke-line-cap: round; }
+.focus-card .ring-track      { -fx-stroke: rgba(79,70,229,0.14); }
+.focus-card .ring-progress   { -fx-stroke: #4F46E5; }
+.break-card .ring-track      { -fx-stroke: rgba(16,185,129,0.18); }
+.break-card .ring-progress   { -fx-stroke: #10B981; }
+.long-break-card .ring-track { -fx-stroke: rgba(245,158,11,0.18); }
+.long-break-card .ring-progress { -fx-stroke: #F59E0B; }
+.timer-card .timer-hint { -fx-font-size: 13px; }
