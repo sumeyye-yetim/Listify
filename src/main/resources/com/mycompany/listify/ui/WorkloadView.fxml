@@ -7,7 +7,7 @@
 <ScrollPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.mycompany.listify.ui.WorkloadController"
-            fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
     <VBox styleClass="page" spacing="16">
 
         <!-- Başlık + hafta gezinme -->
@@ -74,9 +74,9 @@
                     <ToggleButton fx:id="countModeBtn" text="Tasks"/>
                 </HBox>
             </HBox>
-            <HBox fx:id="chartBox" spacing="8" alignment="BOTTOM_CENTER" prefHeight="210"
+            <HBox fx:id="chartBox" spacing="8" alignment="BOTTOM_CENTER" prefHeight="190"
                   style="-fx-padding: 12 0 4 0;"/>
-            <VBox fx:id="chartEmptyBox" styleClass="empty-state" prefHeight="210" visible="false" managed="false">
+            <VBox fx:id="chartEmptyBox" styleClass="empty-state" prefHeight="190" visible="false" managed="false">
                 <StackPane styleClass="empty-icon"><Region styleClass="icon, icon-chart"/></StackPane>
                 <Label text="No tasks this week" styleClass="empty-title"/>
                 <Label text="Give a task a due date in this week and it will show up here." styleClass="empty-text"/>
@@ -84,14 +84,14 @@
             <Label fx:id="chartNoteLabel" visible="false" managed="false" styleClass="caption"/>
         </VBox>
 
-        <!-- Bugün / gecikenler -->
-        <HBox spacing="12">
+        <!-- Bugün / gecikenler: pencere büyüdükçe bu kartlar uzar -->
+        <HBox spacing="12" VBox.vgrow="ALWAYS">
             <VBox styleClass="card, card-warning" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="100">
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Region styleClass="dot, dot-warning"/>
                     <Label text="Due today" styleClass="section-title"/>
                 </HBox>
-                <ListView fx:id="dueTodayList" styleClass="plain-list" prefHeight="170">
+                <ListView fx:id="dueTodayList" styleClass="plain-list" prefHeight="110" minHeight="80" VBox.vgrow="ALWAYS">
                     <placeholder><Label text="Nothing due today." styleClass="muted"/></placeholder>
                 </ListView>
             </VBox>
@@ -100,7 +100,7 @@
                     <Region styleClass="dot, dot-danger"/>
                     <Label text="Overdue" styleClass="section-title"/>
                 </HBox>
-                <ListView fx:id="overdueList" styleClass="plain-list" prefHeight="170">
+                <ListView fx:id="overdueList" styleClass="plain-list" prefHeight="110" minHeight="80" VBox.vgrow="ALWAYS">
                     <placeholder><Label text="No overdue tasks." styleClass="muted"/></placeholder>
                 </ListView>
             </VBox>
