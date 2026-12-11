@@ -538,4 +538,59 @@ class UiFlowTest {
     private String text(String id) {
         return ((Label) Fx.find(stage, id)).getText();
     }
+
+    @Test
+    void taskDialogErrorClearsWhenUserEdits() throws Exception {
+        loginAs("ali");
+        javafx.application.Platform.runLater(() -> Fx.button(stage, "New task").fire()); // showAndWait bloklamasın
+        javafx.stage.Stage dialog = null;
+        for (int i = 0; i < 50 && dialog == null; i++) {
+            dialog = Fx.call(() -> javafx.stage.Window.getWindows().stream()
+                    .filter(w -> w != stage && w.isShowing() && w.getScene().getRoot() instanceof javafx.scene.control.DialogPane)
+                    .map(w -> (javafx.stage.Stage) w).findFirst().orElse(null));
+            if (dialog == null) Thread.sleep(100);
+        }
+        assertNotNull(dialog, "New task dialog should open");
+        var pane = (javafx.scene.control.DialogPane) dialog.getScene().getRoot();
+        try {
+            Fx.run(() -> {
+                ((javafx.scene.control.Button) pane.lookupButton(javafx.scene.control.ButtonType.OK)).fire();
+                Label error = (Label) pane.lookup(".error-text");
+                assertTrue(error.isVisible(), "empty title shows an error");
+                assertEquals("Title cannot be empty.", error.getText());
+
+                TextField title = (TextField) pane.lookupAll(".text-field").stream()
+                        .filter(n -> n instanceof TextField t && "What needs to be done?".equals(t.getPromptText()))
+                        .findFirst().orElseThrow();
+                title.setText("R");
+                assertFalse(error.isVisible(), "typing in the field hides the old error");
+                assertFalse(error.isManaged());
+            });
+        } finally {
+            Fx.run(() -> ((javafx.scene.control.Button) pane.lookupButton(javafx.scene.control.ButtonType.CANCEL)).fire());
+        }
+    }
+
+    @Test
+    void workloadFitsDefaultWindowWithoutScrolling() throws Exception {
+        loginAs("ali");
+        Fx.run(() -> {
+            nav("#navWorkload").fire();
+            stage.setWidth(1100);
+            stage.setHeight(720);
+        });
+        Thread.sleep(300);
+        Fx.run(() -> {
+            stage.getScene().getRoot().applyCss();
+            stage.getScene().getRoot().layout();
+            var scroll = (javafx.scene.control.ScrollPane) Fx.find(stage, "#chartBox").getScene().getRoot()
+                    .lookupAll(".scroll-pane").stream()
+                    .filter(n -> ((javafx.scene.control.ScrollPane) n).getContent() != null
+                            && ((javafx.scene.control.ScrollPane) n).getContent().lookup("#chartBox") != null)
+                    .findFirst().orElseThrow();
+            double content = scroll.getContent().getBoundsInLocal().getHeight();
+            double viewport = scroll.getViewportBounds().getHeight();
+            assertTrue(content <= viewport + 1, "content " + content + " should fit viewport " + viewport);
+        });
+    }
 }

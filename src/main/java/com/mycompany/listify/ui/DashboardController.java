@@ -488,6 +488,21 @@ public class DashboardController {
 
         dialog.getDialogPane().setContent(grid);
 
+        // Kullanıcı bir alanı değiştirince eski hata mesajı kalkar (yeniden OK'e basmayı beklemez).
+        Runnable clearError = () -> {
+            if (errorLabel.isVisible()) {
+                errorLabel.setVisible(false);
+                errorLabel.setManaged(false);
+                dialog.getDialogPane().getScene().getWindow().sizeToScene();
+            }
+        };
+        title.textProperty().addListener((o, a, b) -> clearError.run());
+        dueDate.getEditor().textProperty().addListener((o, a, b) -> clearError.run());
+        dueDate.valueProperty().addListener((o, a, b) -> clearError.run());
+        estimate.textProperty().addListener((o, a, b) -> clearError.run());
+        time.hoursWheel().valueProperty().addListener((o, a, b) -> clearError.run());
+        time.minutesWheel().valueProperty().addListener((o, a, b) -> clearError.run());
+
         // Doğrulanmış değerler, OK filtresinden sonuç dönüştürücüye aktarılır.
         LocalDateTime[] validatedDue = new LocalDateTime[1];
         Integer[] validatedEstimate = new Integer[1];
