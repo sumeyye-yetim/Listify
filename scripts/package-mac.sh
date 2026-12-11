@@ -94,9 +94,20 @@ STAGE="$BUILD_DIR/dmg"
 mkdir -p "$STAGE"
 ditto --noextattr --noqtn "$BUILD_DIR/$APP_NAME.app" "$STAGE/$APP_NAME.app"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -quiet -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ \
-    -format UDZO -imagekey zlib-level=9 -ov "$BUILD_DIR/$DMG_NAME"
-hdiutil verify -quiet "$BUILD_DIR/$DMG_NAME"
+# hdiutil bazen "Resource busy" ile başarısız olur (özellikle CI makinelerinde); birkaç kez dene
+for attempt in 1 2 3 4 5; do
+    if hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ \
+        -format UDZO -imagekey zlib-level=9 -ov "$BUILD_DIR/$DMG_NAME"; then
+        break
+    fi
+    if [[ $attempt == 5 ]]; then
+        echo "hdiutil create başarısız oldu." >&2
+        exit 1
+    fi
+    echo "hdiutil create başarısız (deneme $attempt), tekrar deneniyor..." >&2
+    sleep $((attempt * 5))
+done
+hdiutil verify "$BUILD_DIR/$DMG_NAME"
 cp "$BUILD_DIR/$DMG_NAME" "$DIST/$DMG_NAME"
 xattr -c "$DIST/$DMG_NAME" 2>/dev/null || true
 
