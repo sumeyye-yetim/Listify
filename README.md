@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/sumeyye-yetim/Listify/actions/workflows/ci.yml"><img src="https://github.com/sumeyye-yetim/Listify/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17">
   <img src="https://img.shields.io/badge/JavaFX-21-4F46E5" alt="JavaFX 21">
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
@@ -60,6 +61,22 @@
 | Sign in | New task |
 |---|---|
 | ![Sign in](docs/screenshots/login.png) | <img src="docs/screenshots/new-task.png" alt="New task" width="360"> |
+
+## Download
+
+Ready-to-run installers are on the **[Releases page](https://github.com/sumeyye-yetim/Listify/releases/latest)**. They include their own Java runtime, so nothing else needs to be installed.
+
+| Platform | File |
+|---|---|
+| macOS (Apple Silicon: M1, M2, M3…) | `Listify-<version>-macos-arm64.dmg` |
+| macOS (Intel) | `Listify-<version>-macos-intel.dmg` |
+| Windows | `Listify-<version>-windows-x64.msi` |
+
+`checksums.txt` lists the SHA-256 hash of every file.
+
+> **The apps are not signed with a paid developer certificate**, so your system will warn you the first time you open them:
+> - **macOS:** open the `.dmg`, drag Listify to Applications, then **right-click Listify → Open** and confirm. (On newer macOS versions: *System Settings → Privacy & Security → Open Anyway*.)
+> - **Windows:** if SmartScreen shows "Windows protected your PC", click **More info → Run anyway**.
 
 ## Getting started
 

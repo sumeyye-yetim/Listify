@@ -1,0 +1,100 @@
+name: Release
+
+# "v1.2.3" gibi bir etiket push edilince yükleyicileri üretip GitHub Release'e ekler.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS Apple Silicon
+            os: macos-14
+            kind: mac
+            asset: macos-arm64.dmg
+          - label: macOS Intel
+            os: macos-15-intel
+            kind: mac
+            asset: macos-intel.dmg
+          - label: Windows
+            os: windows-latest
+            kind: windows
+            asset: windows-x64.msi
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Version from tag
+        shell: bash
+        run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Build macOS .dmg
+        if: matrix.kind == 'mac'
+        run: |
+          LISTIFY_JDK="$JAVA_HOME" ./scripts/package-mac.sh
+          mkdir -p upload
+          cp "target/dist/Listify-$APP_VERSION.dmg" "upload/Listify-$APP_VERSION-${{ matrix.asset }}"
+
+      # jpackage (JDK 17) .msi için WiX Toolset 3 ister
+      - name: Install WiX Toolset 3
+        if: matrix.kind == 'windows'
+        shell: pwsh
+        run: |
+          $wix = "$env:RUNNER_TEMP\wix"
+          Invoke-WebRequest -Uri "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" -OutFile "$env:RUNNER_TEMP\wix.zip"
+          Expand-Archive "$env:RUNNER_TEMP\wix.zip" -DestinationPath $wix
+          Add-Content -Path $env:GITHUB_PATH -Value $wix
+
+      - name: Build Windows .msi
+        if: matrix.kind == 'windows'
+        shell: bash
+        run: |
+          LISTIFY_JDK="$(cygpath -u "$JAVA_HOME")" ./scripts/package-windows.sh
+          mkdir -p upload
+          cp "target/dist/Listify-$APP_VERSION.msi" "upload/Listify-$APP_VERSION-${{ matrix.asset }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: upload/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum * > checksums.txt
+          cat checksums.txt
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Listify ${GITHUB_REF_NAME#v}" \
+            --generate-notes

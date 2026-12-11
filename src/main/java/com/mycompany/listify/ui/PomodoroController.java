@@ -104,30 +104,17 @@ public class PomodoroController {
         setRunning(false);
         setStatus("Ready.");
 
-        java.net.URL url = getClass().getResource("/com/mycompany/listify/ui/sounds/alarm.mp3");
-        if (url != null) {
-            alarmPlayer = new MediaPlayer(new Media(url.toExternalForm()));
-            alarmPlayer.setVolume(0.8);
+        volumeSlider.setValue(80);
+        volumeValueLabel.setText("80%");
+        volumeSlider.valueProperty().addListener((obs, oldV, newV) -> {
+            int pct = (int) Math.round(newV.doubleValue());
+            volumeValueLabel.setText(pct + "%");
+            if (alarmPlayer != null) alarmPlayer.setVolume(pct / 100.0);
+        });
+        silentToggle.setSelected(false);
+        volumeSlider.setDisable(false);
 
-            volumeSlider.setValue(80);
-            volumeValueLabel.setText("80%");
-
-            volumeSlider.valueProperty().addListener((obs, oldV, newV) -> {
-                int pct = (int) Math.round(newV.doubleValue());
-                volumeValueLabel.setText(pct + "%");
-                if (alarmPlayer != null) alarmPlayer.setVolume(pct / 100.0);
-            });
-
-            silentToggle.setSelected(false);
-            volumeSlider.setDisable(false);
-
-            alarmPlayer.setOnError(() ->
-                System.out.println("MediaPlayer error: " + alarmPlayer.getError()));
-            alarmPlayer.setOnReady(() ->
-                System.out.println("Alarm media READY"));
-        } else {
-            System.out.println("alarm.mp3 bulunamadı!");
-        }
+        alarmPlayer = createAlarmPlayer();
 
         pomodorosInSet = 0;
         setsCompleted = 0;
@@ -385,6 +372,27 @@ private void onSilentToggle() {
         if (phaseTransition != null) {
             phaseTransition.stop();
             phaseTransition = null;
+        }
+    }
+
+    /**
+     * Alarm sesini yükler. Ses çalınamayan bir ortamda (ör. medya kütüphaneleri olmayan bir
+     * Linux makinesi) sayaç yine çalışsın diye hata yakalanır ve alarm sessiz kalır.
+     */
+    private MediaPlayer createAlarmPlayer() {
+        java.net.URL url = getClass().getResource("/com/mycompany/listify/ui/sounds/alarm.mp3");
+        if (url == null) {
+            System.err.println("⚠️ alarm.mp3 not found; the alarm will be silent.");
+            return null;
+        }
+        try {
+            MediaPlayer player = new MediaPlayer(new Media(url.toExternalForm()));
+            player.setVolume(volumeSlider.getValue() / 100.0);
+            player.setOnError(() -> System.err.println("⚠️ Alarm sound error: " + player.getError()));
+            return player;
+        } catch (RuntimeException | LinkageError e) {
+            System.err.println("⚠️ Alarm sound unavailable (" + e + "); the alarm will be silent.");
+            return null;
         }
     }
 

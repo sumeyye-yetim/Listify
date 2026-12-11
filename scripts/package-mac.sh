@@ -13,14 +13,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP_NAME="Listify"
-APP_VERSION="1.0.0"                       # jpackage "1.0-SNAPSHOT" kabul etmez
+APP_VERSION="${APP_VERSION:-1.0.0}"       # jpackage "1.0-SNAPSHOT" kabul etmez; CI etiketten verir
 MAIN_CLASS="com.mycompany.listify.ui.App"
 OUT="target/package"
 DIST="target/dist"
 
 # ---- JDK 17 (bu makinenin mimarisine uygun olanı) ----
+# LISTIFY_JDK verilirse o kullanılır (GitHub Actions'ta setup-java'nın kurduğu JDK).
 ARCH="$(uname -m)"
-JDK="$(/usr/libexec/java_home -v 17 -a "$ARCH" 2>/dev/null || true)"
+JDK="${LISTIFY_JDK:-$(/usr/libexec/java_home -v 17 -a "$ARCH" 2>/dev/null || true)}"
 if [[ -z "$JDK" || ! -x "$JDK/bin/jpackage" ]]; then
     echo "JDK 17 ($ARCH) bulunamadı. Kurmak için: brew install --cask temurin@17" >&2
     exit 1
