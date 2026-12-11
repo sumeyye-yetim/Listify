@@ -76,7 +76,7 @@ Ready-to-run installers are on the **[Releases page](https://github.com/sumeyye-
 
 > **The apps are not signed with a paid developer certificate**, so your system will warn you the first time you open them:
 > - **macOS:** open the `.dmg`, drag Listify to Applications, then **right-click Listify → Open** and confirm. (On newer macOS versions: *System Settings → Privacy & Security → Open Anyway*.)
-> - **Windows:** if SmartScreen shows "Windows protected your PC", click **More info → Run anyway**.
+> - **Windows:** if SmartScreen shows "Windows protected your PC", click **More info → Run anyway**. On Turkish Windows the message is "Windows bilgisayarınızı korudu"; click **Daha fazla bilgi → Yine de çalıştır**.
 
 ## Getting started
 
