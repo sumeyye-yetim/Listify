@@ -17,7 +17,7 @@ jobs:
       matrix:
         include:
           - label: macOS Apple Silicon
-            os: macos-15
+            os: macos-latest
             kind: mac
             asset: macos-arm64.dmg
           - label: macOS Intel
