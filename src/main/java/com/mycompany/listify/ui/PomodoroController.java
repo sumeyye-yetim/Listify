@@ -2,7 +2,10 @@ package com.mycompany.listify.ui;
 
 import com.mycompany.listify.DatabaseManager;
 import com.mycompany.listify.SessionManager;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.function.LongSupplier;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.animation.KeyFrame;
@@ -56,6 +59,11 @@ public class PomodoroController {
     private boolean running = false;
     private Mode currentMode = Mode.FOCUS;
     private int remainingSeconds = 25 * 60;
+    // Sayaç tick saymaz, bitiş anına göre çalışır: ekran kapanınca / Mac uyuyunca / App Nap'te
+    // tick'ler gecikse bile kalan süre her tick'te gerçek saatten yeniden hesaplanır.
+    private long deadlineMillis;
+    // Duvar saati (System.nanoTime değil: Mac uykudayken de ilerlemeli). Testlerde sahte saat verilir.
+    private LongSupplier clock = System::currentTimeMillis;
     private int periodMinutes = 25; // mevcut sürenin (focus/break) toplam dakikası
     private int pomodorosInSet = 0;
     private int setsCompleted = 0;
@@ -142,12 +150,15 @@ public class PomodoroController {
         commitAllEditors();
         setRunning(true);
         setStatus("Running...");
+        startCountdown();
         timeline.play();
     }
 
     @FXML
     private void onPause() {
         if (!running) return;
+        remainingSeconds = secondsUntilDeadline(); // devam edince buradan başlasın
+        updateTimeLabel();
         setRunning(false);
         setStatus("Paused.");
         timeline.pause();
@@ -193,8 +204,20 @@ private void onSilentToggle() {
     }
 }
 
+    /** Kalan süreden bitiş anını hesaplar (sayaç başlarken / yeni faz başlarken). */
+    private void startCountdown() {
+        deadlineMillis = clock.getAsLong() + remainingSeconds * 1000L;
+    }
+
+    /** Bitiş anına kalan süre, yukarı yuvarlanmış saniye (en az 0). */
+    private int secondsUntilDeadline() {
+        long left = deadlineMillis - clock.getAsLong();
+        if (left <= 0) return 0;
+        return (int) Math.min(Integer.MAX_VALUE, (left + 999) / 1000);
+    }
+
     private void tick() {
-        remainingSeconds--;
+        remainingSeconds = secondsUntilDeadline();
         if (remainingSeconds <= 0) {
             remainingSeconds = 0;
             updateTimeLabel();
@@ -234,6 +257,7 @@ private void onSilentToggle() {
                     focusRadio.setSelected(true);
                 }
                 setRunning(true);
+                startCountdown(); // sonraki faz şimdiden başlar
                 timeline.playFromStart();
             });
             phaseTransition.play();
@@ -316,7 +340,8 @@ private void onSilentToggle() {
     /** Sonuna kadar tamamlanan odak süresini veritabanına yazar. */
     private void recordFocusSession() {
         if (!SessionManager.isLoggedIn()) return;
-        LocalDateTime end = LocalDateTime.now();
+        // Gerçek bitiş anı: süre ekran kapalıyken bittiyse, fark edildiği an değil bittiği an yazılır.
+        LocalDateTime end = LocalDateTime.ofInstant(Instant.ofEpochMilli(deadlineMillis), ZoneId.systemDefault());
         DatabaseManager.savePomodoroSession(SessionManager.getCurrentUserId(),
                 end.minusMinutes(periodMinutes), end, periodMinutes);
     }

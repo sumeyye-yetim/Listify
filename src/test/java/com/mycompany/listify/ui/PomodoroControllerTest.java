@@ -8,7 +8,10 @@ import com.mycompany.listify.TestDb;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.function.LongSupplier;
 import javafx.animation.Animation;
 import javafx.animation.Timeline;
 import javafx.fxml.FXMLLoader;
@@ -31,6 +34,8 @@ class PomodoroControllerTest {
     Stage stage;
     PomodoroController c;
     long user;
+    /** Sahte duvar saati (ms). Testler zamanı elle ilerletir. */
+    final long[] now = {System.currentTimeMillis()};
 
     @BeforeAll
     static void startFx() {
@@ -48,6 +53,7 @@ class PomodoroControllerTest {
             FXMLLoader l = new FXMLLoader(App.class.getResource("/com/mycompany/listify/ui/PomodoroView.fxml"));
             stage.setScene(new Scene(l.load()));
             c = l.getController();
+            Fx.set(c, "clock", (LongSupplier) () -> now[0]);
         });
     }
 
@@ -82,9 +88,16 @@ class PomodoroControllerTest {
         throw new AssertionError("BREAK mode not found");
     }
 
-    /** Sayacı son saniyeye alıp bir kez ilerletir (süre bitişini taklit eder). */
+    /** Saati ilerletip bir tick çalıştırır (Timeline'ın bir sonraki tick'i gibi). */
+    private void advance(long seconds) throws Exception {
+        now[0] += seconds * 1000;
+        Fx.invoke(c, "tick");
+    }
+
+    /** Sayaç çalışmıyorsa başlatır, saati bitiş anına getirip bir tick çalıştırır (süre bitti). */
     private void finishCurrentPeriod() throws Exception {
-        Fx.set(c, "remainingSeconds", 1);
+        if (!(Boolean) Fx.get(c, "running")) Fx.invoke(c, "onStart");
+        now[0] = (Long) Fx.get(c, "deadlineMillis");
         Fx.invoke(c, "tick");
     }
 
@@ -146,7 +159,7 @@ class PomodoroControllerTest {
     void changingMinutesWhilePausedMidwayKeepsRemainingTime() throws Exception {
         Fx.run(() -> {
             Fx.invoke(c, "onStart");
-            Fx.set(c, "remainingSeconds", 600);
+            advance(15 * 60);                          // 25:00 -> 10:00
             Fx.invoke(c, "onPause");
             spinner("focusMinutes").getValueFactory().setValue(50);
             Fx.invoke(c, "updateTimeLabel");
@@ -167,8 +180,9 @@ class PomodoroControllerTest {
     @Test
     void unfinishedFocusAndBreaksAreNotRecorded() throws Exception {
         Fx.run(() -> {
-            Fx.set(c, "remainingSeconds", 600);
-            Fx.invoke(c, "tick");                      // yarıda
+            Fx.invoke(c, "onStart");
+            advance(15 * 60);                          // yarıda
+            Fx.invoke(c, "onPause");
             Object breakMode = breakMode();
             Fx.invoke(c, "setMode", breakMode, true);
             finishCurrentPeriod();                     // mola bitti
@@ -207,7 +221,7 @@ class PomodoroControllerTest {
             assertEquals("", c.badgeProperty().get(), "idle: no badge");
             Fx.invoke(c, "onStart");
             assertEquals("25:00", c.badgeProperty().get());
-            Fx.invoke(c, "tick");
+            advance(1);
             assertEquals("24:59", c.badgeProperty().get());
             Fx.invoke(c, "onPause");
             assertEquals("24:59", c.badgeProperty().get(), "paused mid-session keeps the badge");
@@ -225,6 +239,79 @@ class PomodoroControllerTest {
             Fx.invoke(c, "onStart");
             assertSame(pending, Fx.get(c, "phaseTransition"));
             assertFalse((Boolean) Fx.get(c, "running"));
+        });
+    }
+
+    // ---- Bitiş zamanına göre sayma (ekran kapalı / Mac uykuda) ----
+
+    @Test
+    void screenOffForTenMinutesIsCountedInOneTick() throws Exception {
+        Fx.run(() -> {
+            Fx.invoke(c, "onStart");
+            assertEquals("25:00", time());
+            advance(10 * 60);                          // arada hiç tick yok, sonra tek tick
+            assertEquals("15:00", time());
+            assertTrue((Boolean) Fx.get(c, "running"));
+            assertNull(Fx.get(c, "phaseTransition"));
+        });
+    }
+
+    @Test
+    void breakOverdueWhileAwayEndsOnFirstTick() throws Exception {
+        Fx.run(() -> {
+            Fx.invoke(c, "setMode", breakMode(), true); // 5 dk kısa mola
+            Fx.invoke(c, "onStart");
+            advance(12 * 60);                          // mola 7 dk önce bitmişti
+            assertEquals("00:00", time());
+            assertFalse((Boolean) Fx.get(c, "running"));
+            assertNotNull(Fx.get(c, "phaseTransition"), "transition to the next phase must start");
+        });
+        assertEquals(0, focusThisWeek(), "a break is not a focus session");
+    }
+
+    @Test
+    void pausedTimerDoesNotCount() throws Exception {
+        Fx.run(() -> {
+            Fx.invoke(c, "onStart");
+            advance(5 * 60);                           // 20:00
+            Fx.invoke(c, "onPause");
+            now[0] += 30 * 60 * 1000L;                 // duraklatılmışken yarım saat geçti
+            assertEquals("20:00", time());
+            Fx.invoke(c, "onStart");                   // devam
+            assertEquals("20:00", time());
+            advance(60);
+            assertEquals("19:00", time(), "resumes from where it was paused");
+        });
+    }
+
+    @Test
+    void lateNoticedFocusIsRecordedAtItsRealEnd() throws Exception {
+        long[] deadline = new long[1];
+        Fx.run(() -> {
+            spinner("focusMinutes").getValueFactory().setValue(1);
+            Fx.invoke(c, "onStart");
+            deadline[0] = (Long) Fx.get(c, "deadlineMillis");
+            advance(5 * 60);                           // 4 dk geç fark edildi
+        });
+        LocalDateTime end = LocalDateTime.ofInstant(Instant.ofEpochMilli(deadline[0]), ZoneId.systemDefault());
+        assertEquals(1, DatabaseManager.getFocusMinutes(user, end, end.plusSeconds(1)),
+                "session must end at the deadline, not when the tick noticed it");
+    }
+
+    @Test
+    void nextPhaseStartsFromTransitionEnd() throws Exception {
+        Fx.run(() -> {
+            Fx.invoke(c, "setMode", breakMode(), true);
+            Fx.invoke(c, "onStart");
+            advance(20 * 60);                          // mola çoktan bitti
+            javafx.animation.PauseTransition t = (javafx.animation.PauseTransition) Fx.get(c, "phaseTransition");
+            now[0] += 4000;
+            t.stop();
+            t.getOnFinished().handle(null);            // 4 sn geçişin sonu
+            assertTrue((Boolean) Fx.get(c, "running"));
+            assertEquals("25:00", time(), "focus starts fresh, not shortened by the time away");
+            advance(60);
+            assertEquals("24:00", time());
         });
     }
 }
