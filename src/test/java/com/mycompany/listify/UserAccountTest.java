@@ -67,34 +67,12 @@ class UserAccountTest {
     }
 
     @Test
-    void legacyPlaintextMigratesOnSuccessfulLoginOnly() throws Exception {
-        TestDb.exec("INSERT INTO users(username, password) VALUES('legacy', 'abc')");
-
-        assertNull(DatabaseManager.loginUser("legacy", "wrong"));
-        assertEquals("abc", TestDb.queryString("SELECT password FROM users WHERE username='legacy'"));
-
-        assertNotNull(DatabaseManager.loginUser("legacy", "abc"));
-        String stored = TestDb.queryString("SELECT password FROM users WHERE username='legacy'");
-        assertTrue(PasswordHasher.isHashed(stored));
-        assertNotNull(DatabaseManager.loginUser("legacy", "abc"), "still works after migration");
-    }
-
-    @Test
-    void legacyPlaintextIsHashedAtStartup() throws Exception {
-        TestDb.exec("INSERT INTO users(username, password) VALUES('old1', 'secret-one')");
-        TestDb.exec("INSERT INTO users(username, password) VALUES('old2', 'secret-two')");
-        long modern = TestDb.user("modern", "password1");
-        String modernHash = TestDb.queryString("SELECT password FROM users WHERE id=" + modern);
-
-        assertEquals(2, DatabaseManager.migrateLegacyPasswords());
-
-        assertTrue(PasswordHasher.isHashed(TestDb.queryString("SELECT password FROM users WHERE username='old1'")));
-        assertTrue(PasswordHasher.isHashed(TestDb.queryString("SELECT password FROM users WHERE username='old2'")));
-        assertEquals(modernHash, TestDb.queryString("SELECT password FROM users WHERE id=" + modern),
-                "already hashed passwords are left alone");
-        assertNotNull(DatabaseManager.loginUser("old1", "secret-one"));
-        assertNull(DatabaseManager.loginUser("old2", "secret-one"));
-        assertEquals(0, DatabaseManager.migrateLegacyPasswords(), "nothing left to migrate");
+    void plainTextStoredPasswordIsRejected() throws Exception {
+        // Şifreler yalnızca hash'li saklanır; düz metin bir kayıtla giriş yapılamaz
+        TestDb.exec("INSERT INTO users(id, username, password) VALUES(50, 'plain', 'abcdefgh')");
+        assertNull(DatabaseManager.loginUser("plain", "abcdefgh"));
+        assertFalse(DatabaseManager.changePassword(50, "abcdefgh", "longerpassword"));
+        assertEquals("abcdefgh", TestDb.queryString("SELECT password FROM users WHERE id=50"));
     }
 
     @Test
@@ -106,14 +84,6 @@ class UserAccountTest {
         assertTrue(DatabaseManager.changePassword(id, "password1", "newpassword"));
         assertNull(DatabaseManager.loginUser("alice", "password1"));
         assertNotNull(DatabaseManager.loginUser("alice", "newpassword"));
-    }
-
-    @Test
-    void changePasswordWorksForLegacyPlaintextAccount() throws Exception {
-        TestDb.exec("INSERT INTO users(id, username, password) VALUES(50, 'legacy', 'abc')");
-        assertTrue(DatabaseManager.changePassword(50, "abc", "longerpassword"));
-        assertNotNull(DatabaseManager.loginUser("legacy", "longerpassword"));
-        assertNull(DatabaseManager.loginUser("legacy", "abc"));
     }
 
     @Test

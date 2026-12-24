@@ -1,12 +1,10 @@
 package com.mycompany.listify;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
-import java.security.MessageDigest;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -54,13 +52,11 @@ public class DatabaseManager {
     static Path resolveDbPath() throws SQLException {
         String override = System.getProperty(DB_PATH_PROPERTY);
         if (override == null || override.isBlank()) override = System.getenv(DB_PATH_ENV);
-        return resolveDbPath(override,
-                Path.of(System.getProperty("user.home")),
-                Path.of("").toAbsolutePath());
+        return resolveDbPath(override, Path.of(System.getProperty("user.home")));
     }
 
-    /** Test edilebilir sürüm: override, ev klasörü ve çalışma klasörü dışarıdan verilir. */
-    static Path resolveDbPath(String override, Path homeDir, Path workingDir) throws SQLException {
+    /** Test edilebilir sürüm: override ve ev klasörü dışarıdan verilir. */
+    static Path resolveDbPath(String override, Path homeDir) throws SQLException {
         if (override != null && !override.isBlank()) {
             return Path.of(override).toAbsolutePath();
         }
@@ -69,20 +65,12 @@ public class DatabaseManager {
         try {
             Files.createDirectories(target.getParent());
             restrictToOwner(target.getParent(), "rwx------");
-            // Eski sürüm veritabanını çalışma klasörüne yazıyordu: ilk açılışta kopyala (orijinal yerinde kalır).
-            Path legacy = workingDir.resolve(DB_FILE_NAME);
-            if (!Files.exists(target) && Files.isRegularFile(legacy)) {
-                Files.copy(legacy, target);
-                restrictToOwner(target, "rw-------");
-                System.out.println("ℹ️ Database copied from " + legacy + " to " + target);
-            }
         } catch (IOException e) {
             throw new SQLException("Cannot prepare database location " + target, e);
         }
         return target;
     }
 
-    // ---- Tabloları oluştur ----
     /**
      * Dosya/klasör izinlerini yalnızca sahibine açar (macOS/Linux). İzin desteklemeyen
      * dosya sistemlerinde (ör. Windows) sessizce atlanır.
@@ -97,33 +85,7 @@ public class DatabaseManager {
         }
     }
 
-    /**
-     * Eski sürümlerden kalan düz metin şifreleri açılışta hash'e çevirir; böylece
-     * veritabanında okunabilir şifre kalmaz. Hash'li kayıtlara dokunmaz.
-     * @return hash'e çevrilen kayıt sayısı
-     */
-    static int migrateLegacyPasswords() {
-        List<long[]> ids = new ArrayList<>();
-        List<String> plain = new ArrayList<>();
-        try (Statement st = getConnection().createStatement();
-             ResultSet rs = st.executeQuery("SELECT id, password FROM users")) {
-            while (rs.next()) {
-                String stored = rs.getString("password");
-                if (stored != null && !PasswordHasher.isHashed(stored)) {
-                    ids.add(new long[]{rs.getLong("id")});
-                    plain.add(stored);
-                }
-            }
-            for (int i = 0; i < ids.size(); i++) {
-                updatePasswordHash(ids.get(i)[0], plain.get(i));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        if (!ids.isEmpty()) System.out.println("🔒 Hashed " + ids.size() + " legacy plain-text password(s).");
-        return ids.size();
-    }
-
+    // ---- Tabloları oluştur ----
     public static void initialize() {
         String createUsers = """
             CREATE TABLE IF NOT EXISTS users (
@@ -165,7 +127,6 @@ public class DatabaseManager {
             stmt.execute(createTasks);
             stmt.execute(createPomodoro);
             System.out.println("✅ Database initialized.");
-            migrateLegacyPasswords();
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -194,7 +155,7 @@ public class DatabaseManager {
 
             long id = rs.getLong("id");
             String stored = rs.getString("password");
-            return checkPassword(id, stored, password) ? id : null;
+            return PasswordHasher.verify(password, stored) ? id : null;
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -211,27 +172,13 @@ public class DatabaseManager {
             ps.setLong(1, userId);
             ResultSet rs = ps.executeQuery();
             if (!rs.next()) return false;
-            if (!checkPassword(userId, rs.getString("password"), currentPassword)) return false;
+            if (!PasswordHasher.verify(currentPassword, rs.getString("password"))) return false;
             updatePasswordHash(userId, newPassword);
             return true;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
-    }
-
-    /** Hash'li veya eski (düz metin) kaydı doğrular; eski kaydı doğruysa hash'e çevirir. */
-    private static boolean checkPassword(long userId, String stored, String password) throws SQLException {
-        if (stored == null) return false;
-        if (PasswordHasher.isHashed(stored)) {
-            return PasswordHasher.verify(password, stored);
-        }
-        if (MessageDigest.isEqual(stored.getBytes(StandardCharsets.UTF_8),
-                                  password.getBytes(StandardCharsets.UTF_8))) {
-            updatePasswordHash(userId, password);
-            return true;
-        }
-        return false;
     }
 
     private static void updatePasswordHash(long userId, String password) throws SQLException {

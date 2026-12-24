@@ -7,56 +7,35 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Gerçek ev klasörü ve proje klasörü yerine geçici klasörlerle çalışır. */
+/** Gerçek ev klasörü yerine geçici klasörlerle çalışır. */
 class DbLocationTest {
 
     @TempDir Path home;
-    @TempDir Path workDir;
+    @TempDir Path other;
 
     @Test
     void overrideWins() throws Exception {
-        Path custom = workDir.resolve("custom.db");
-        assertEquals(custom.toAbsolutePath(), DatabaseManager.resolveDbPath(custom.toString(), home, workDir));
+        Path custom = other.resolve("custom.db");
+        assertEquals(custom.toAbsolutePath(), DatabaseManager.resolveDbPath(custom.toString(), home));
         assertFalse(Files.exists(home.resolve(".listify")), "override must not touch home");
     }
 
     @Test
     void blankOverrideIsIgnored() throws Exception {
-        assertEquals(home.resolve(".listify/listify.db"), DatabaseManager.resolveDbPath("  ", home, workDir));
+        assertEquals(home.resolve(".listify/listify.db"), DatabaseManager.resolveDbPath("  ", home));
     }
 
     @Test
     void defaultIsInHomeAndDirectoryIsCreated() throws Exception {
-        Path p = DatabaseManager.resolveDbPath(null, home, workDir);
+        Path p = DatabaseManager.resolveDbPath(null, home);
         assertEquals(home.resolve(".listify/listify.db"), p);
         assertTrue(Files.isDirectory(home.resolve(".listify")));
-        assertFalse(Files.exists(p), "no legacy db -> nothing copied");
-    }
-
-    @Test
-    void legacyDbIsCopiedOnceAndOriginalKept() throws Exception {
-        Path legacy = workDir.resolve("listify.db");
-        Files.writeString(legacy, "v1");
-
-        Path p = DatabaseManager.resolveDbPath(null, home, workDir);
-        assertEquals("v1", Files.readString(p));
-        assertEquals("v1", Files.readString(legacy), "original must stay");
-
-        Files.writeString(legacy, "v2");
-        DatabaseManager.resolveDbPath(null, home, workDir);
-        assertEquals("v1", Files.readString(p), "existing target must never be overwritten");
-    }
-
-    @Test
-    void legacyDirectoryWithSameNameIsIgnored() throws Exception {
-        Files.createDirectory(workDir.resolve("listify.db"));
-        Path p = DatabaseManager.resolveDbPath(null, home, workDir);
-        assertFalse(Files.exists(p));
+        assertFalse(Files.exists(p), "the database file is created later by SQLite");
     }
 
     @Test
     void dataDirectoryIsPrivateToTheOwner() throws Exception {
-        Path p = DatabaseManager.resolveDbPath(null, home, workDir);
+        Path p = DatabaseManager.resolveDbPath(null, home);
         java.nio.file.attribute.PosixFileAttributeView view =
                 Files.getFileAttributeView(p.getParent(), java.nio.file.attribute.PosixFileAttributeView.class);
         org.junit.jupiter.api.Assumptions.assumeTrue(view != null, "POSIX permissions not supported here");

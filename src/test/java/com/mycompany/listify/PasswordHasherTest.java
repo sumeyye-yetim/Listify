@@ -67,7 +67,7 @@ class PasswordHasherTest {
     }
 
     @Test
-    void isHashedDistinguishesLegacyValues() {
+    void isHashedRecognisesOnlyStoredHashes() {
         assertFalse(PasswordHasher.isHashed(null));
         assertFalse(PasswordHasher.isHashed("1234"));
         assertFalse(PasswordHasher.isHashed("pbkdf2"));

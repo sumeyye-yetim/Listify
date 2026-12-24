@@ -49,7 +49,7 @@ public final class PasswordHasher {
         }
     }
 
-    /** Eski (düz metin) kayıtları ayırt etmek için. */
+    /** Değerin bu sınıfın ürettiği biçimde (pbkdf2$...) bir hash olup olmadığı. */
     public static boolean isHashed(String stored) {
         return stored != null && stored.startsWith(PREFIX + "$");
     }

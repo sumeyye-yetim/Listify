@@ -50,7 +50,7 @@ public class PomodoroController {
 
     @FXML private Slider volumeSlider;
     @FXML private Label volumeValueLabel;
-    @FXML private ToggleButton silentToggle;  // ← CheckBox'tan ToggleButton'a değişti
+    @FXML private ToggleButton silentToggle;
 
     private boolean silentMode = false;
     private ToggleGroup modeGroup;
@@ -191,18 +191,18 @@ public class PomodoroController {
     }
 
     @FXML
-private void onSilentToggle() {
-    silentMode = silentToggle.isSelected();
-    silentToggle.setText(silentMode ? "ON" : "OFF");
-    volumeSlider.setDisable(silentMode);
-    if (silentMode) {
-        stopAlarm();
-        setStatus("Silent mode on.");
-    } else {
-        setStatus("Silent mode off.");
-        if (alarmPlayer != null) alarmPlayer.setVolume(volumeSlider.getValue() / 100.0);
+    private void onSilentToggle() {
+        silentMode = silentToggle.isSelected();
+        silentToggle.setText(silentMode ? "ON" : "OFF");
+        volumeSlider.setDisable(silentMode);
+        if (silentMode) {
+            stopAlarm();
+            setStatus("Silent mode on.");
+        } else {
+            setStatus("Silent mode off.");
+            if (alarmPlayer != null) alarmPlayer.setVolume(volumeSlider.getValue() / 100.0);
+        }
     }
-}
 
     /** Kalan süreden bitiş anını hesaplar (sayaç başlarken / yeni faz başlarken). */
     private void startCountdown() {
